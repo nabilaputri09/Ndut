@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Valentine 💗</title>
+
+<style>
+body{
+margin:0;
+padding:0;
+font-family:Arial, sans-serif;
+background:linear-gradient(to bottom,#ffb6d5,#ff8fb1,#ffd1dc);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+overflow:hidden;
+}
+
+.box{
+background:rgba(255,255,255,0.9);
+padding:25px;
+border-radius:20px;
+text-align:center;
+width:330px;
+box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+.hidden{display:none}
+
+h2{color:#ff2d6f;margin-top:0}
+
+.btn{
+background:#ff2d6f;
+color:white;
+width:200px;
+padding:12px;
+border-radius:12px;
+border:none;
+cursor:pointer;
+margin-top:15px;
+}
+
+.btn-group{
+display:flex;
+gap:15px;
+justify-content:center;
+margin-top:15px;
+}
+
+.yesBtn,.noBtn{
+width:120px;
+padding:12px;
+border-radius:12px;
+border:none;
+cursor:pointer;
+}
+
+.yesBtn{background:#ff2d6f;color:white}
+.noBtn{background:#555;color:white;position:relative}
+
+.card{
+width:60px;
+height:60px;
+background:#ff6b9a;
+border-radius:10px;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:25px;
+cursor:pointer;
+color:white;
+}
+
+.reason{
+background:#ffe3ec;
+padding:12px;
+border-radius:12px;
+cursor:pointer;
+}
+
+.giftBtn{
+background:rgba(255,255,255,0.7);
+border:2px solid white;
+width:240px;
+padding:18px;
+border-radius:14px;
+cursor:pointer;
+font-size:30px;
+margin:10px 0;
+}
+
+.popup{
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.45);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.popup-box{
+background:white;
+padding:22px;
+border-radius:18px;
+width:300px;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+<source src="music.mp3" type="audio/mp3">
+</audio>
+
+<audio id="clickSound">
+<source src="click.mp3" type="audio/mp3">
+</audio>
+
+<!-- PAGE 1 -->
+<div class="box" id="page1">
+<h2>Will u be my valentine? 💗</h2>
+<div class="btn-group">
+<button class="yesBtn" onclick="startGame()">Yes</button>
+<button class="noBtn" id="noBtn">No</button>
+</div>
+</div>
+
+<!-- GAME PAGE -->
+<div class="box hidden" id="gamePage">
+<h2>Let's play a little game before your surprise 💗</h2>
+<p>Tap two cards to find the matching pairs!</p>
+<div id="board" style="display:grid;grid-template-columns:repeat(4,60px);gap:10px;justify-content:center;margin-top:15px"></div>
+<p id="gameText"></p>
+</div>
+
+<!-- REASONS PAGE -->
+<div class="box hidden" id="reasonsPage">
+<h2>Reasons Why I Love You 💗</h2>
+<p>Tap each heart to reveal one reason.</p>
+<div id="reasons" style="display:flex;flex-direction:column;gap:10px;margin-top:15px;"></div>
+<button class="btn" onclick="goToPage2()">Continue 💌</button>
+</div>
+
+<!-- GIFT PAGE -->
+<div class="box hidden" id="page2">
+<h2>YAAAYY!! pilih hadiahnya 1 aja yaa 💝</h2>
+<button class="giftBtn" onclick="pickGift('Unlimited Hug 🤍')">🎁</button>
+<button class="giftBtn" onclick="pickGift('Ice Cream 🍦')">🎁</button>
+<button class="giftBtn" onclick="pickGift('Cook For You 🍜')">🎁</button>
+</div>
+
+<!-- PAGE 3 PESAN PANJANG -->
+<div class="box hidden" id="page3">
+<h2>Satu pesan kecil 💌</h2>
+<p>
+Hei kamu<br><br>
+makasih ya udah mau jadi valentine aku hari ini.<br><br>
+aku seneng banget bisa kenal kamu.<br>
+kamu bikin hari-hari aku jadi lebih ringan,<br>
+lebih tenang, dan lebih berwarna.<br><br>
+semoga kamu selalu bahagia ya.<br>
+dan semoga aku bisa terus jadi salah satu alasan kamu buat senyum.<br><br>
+Happy Valentine 💗
+</p>
+<button class="btn" onclick="goToPage4()">Ada satu lagi…</button>
+</div>
+
+<!-- PAGE 4 -->
+<div class="box hidden" id="page4">
+<h2>Satu hal terakhir 💗</h2>
+<p>
+Aku harap kamu selalu baik-baik aja ya.<br><br>
+Kalau suatu hari kamu capek,<br>
+sedih, atau ngerasa sendirian…<br><br>
+inget aja,<br>
+aku ada di sini selalu. 💗<br>
+</p>
+<button class="btn" onclick="showFinalPopup()">Klik ya</button>
+</div>
+
+<!-- POPUP HADIAH -->
+<div class="popup" id="giftPopup">
+<div class="popup-box">
+<h3>YEAYY 🎉</h3>
+<p id="giftText"></p>
+<button class="btn" onclick="closeGiftPopup()">Oke 💗</button>
+</div>
+</div>
+
+<!-- POPUP FINAL -->
+<div class="popup" id="finalPopup">
+<div class="popup-box">
+<h3>Happy Valentine 💗</h3>
+<p>
+Makasih ya udah jadi bagian dari hari aku.<br>
+Kamu beneran spesial 💌
+</p>
+<button class="btn" onclick="closeFinalPopup()">Awww 💗</button>
+</div>
+</div>
+
+<script>
+const noBtn=document.getElementById("noBtn");
+
+/* tombol no kabur */
+noBtn.addEventListener("mouseover",()=>{
+const x=Math.random()*250-125;
+const y=Math.random()*250-125;
+noBtn.style.transform=`translate(${x}px,${y}px)`
+});
+
+/* START */
+function startGame(){
+page1.classList.add("hidden");
+gamePage.classList.remove("hidden");
+initGame();
+playMusic();
+}
+
+/* GAME */
+const emojis=["💐","🐥","🍰","🧸","💖","😼"];
+let cards=[...emojis,...emojis];
+cards.sort(()=>0.5-Math.random());
+
+let first=null;
+let lock=false;
+let match=0;
+
+function initGame(){
+const board=document.getElementById("board");
+board.innerHTML="";
+
+cards.forEach(e=>{
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML="❓";
+
+div.onclick=()=>{
+if(lock||div.innerHTML!=="❓")return;
+div.innerHTML=e;
+
+if(!first){first=div;return;}
+
+if(first.innerHTML===div.innerHTML){
+match++;
+first=null;
+
+if(match===emojis.length){
+gameText.innerHTML=
+"Yay! You found all pairs 💗<br><button class='btn' onclick='goReasons()'>Continue</button>";
+}
+}else{
+lock=true;
+setTimeout(()=>{
+first.innerHTML="❓";
+div.innerHTML="❓";
+first=null;
+lock=false;
+},700);
+}
+};
+board.appendChild(div);
+});
+}
+
+/* REASONS */
+function goReasons(){
+gamePage.classList.add("hidden");
+reasonsPage.classList.remove("hidden");
+
+const list=[
+"you are so special",
+"you are loving",
+"you always work hard",
+"you always make me smile",
+"you are handsome (ofc haha)"
+];
+
+list.forEach(t=>{
+const div=document.createElement("div");
+div.className="reason";
+div.innerHTML="💗";
+div.onclick=()=>div.innerHTML=t;
+reasons.appendChild(div);
+});
+}
+
+/* GIFT */
+function goToPage2(){
+reasonsPage.classList.add("hidden");
+page2.classList.remove("hidden");
+}
+
+function pickGift(giftName){
+giftPopup.style.display="flex";
+giftText.innerHTML="Kamu pilih hadiah ini yaa 💕<br><br><b>"+giftName+"</b>";
+}
+
+function closeGiftPopup(){
+giftPopup.style.display="none";
+page2.classList.add("hidden");
+page3.classList.remove("hidden");
+}
+
+function goToPage4(){
+page3.classList.add("hidden");
+page4.classList.remove("hidden");
+}
+
+function showFinalPopup(){
+finalPopup.style.display="flex";
+}
+
+function closeFinalPopup(){
+finalPopup.style.display="none";
+}
+
+/* MUSIC */
+function playMusic(){
+const music=document.getElementById("bgMusic");
+music.volume=0.6;
+music.play().catch(()=>{});
+}
+</script>
+
+</body>
+</html>
